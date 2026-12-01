@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>🏛️ Escape the Ancient Archive — RI.5.5 Text Structures Quest</title>
+<style>
+  :root {
+    --uoi-medium: #FFE956;
+    --uoi-light: #FFF5B3;
+    --uoi-dark: #8B7A00;
+    --correct: #40A263;
+    --wrong: #D64545;
+    --paper: #FFFDF2;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: 'Trebuchet MS', Verdana, sans-serif; background: linear-gradient(135deg, #FFF5B3 0%, #FFE956 100%); margin: 0; padding: 20px; color: #222; min-height: 100vh; }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  header { background: var(--uoi-dark); color: #fff; padding: 20px; border-radius: 16px 16px 0 0; text-align: center; }
+  header h1 { margin: 0; font-size: 28px; }
+  header p { margin: 6px 0 0; font-size: 16px; }
+  .why { background: var(--uoi-light); color: var(--uoi-dark); padding: 10px 16px; border-left: 6px solid var(--uoi-dark); font-weight: bold; font-size: 14px; }
+  .progress { background: #fff; padding: 12px; font-size: 14px; text-align: center; border-bottom: 3px solid var(--uoi-medium); }
+  .bar { background: #eee; height: 14px; border-radius: 8px; margin-top: 6px; overflow: hidden; }
+  .fill { background: var(--uoi-dark); height: 100%; width: 0%; transition: width .4s; }
+  .card { background: var(--paper); padding: 24px; border-radius: 0 0 16px 16px; box-shadow: 0 4px 12px rgba(0,0,0,.15); }
+  .step { display: none; }
+  .step.active { display: block; animation: fade .4s; }
+  @keyframes fade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  h2 { color: var(--uoi-dark); margin-top: 0; }
+  h3 { color: var(--uoi-dark); margin: 8px 0; }
+  .passages { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 12px 0; }
+  @media (max-width: 700px) { .passages { grid-template-columns: 1fr; } }
+  .passage { background: #fff; border: 2px solid var(--uoi-dark); padding: 14px; border-radius: 10px; font-size: 14px; line-height: 1.55; }
+  .passage .tag { display: inline-block; background: var(--uoi-medium); color: var(--uoi-dark); padding: 3px 8px; border-radius: 6px; font-weight: bold; font-size: 12px; margin-bottom: 8px; }
+  .choices { display: grid; gap: 10px; margin-top: 14px; }
+  .choice { background: #fff; border: 2px solid var(--uoi-dark); padding: 12px 16px; border-radius: 10px; cursor: pointer; font-size: 15px; text-align: left; transition: all .2s; font-family: inherit; }
+  .choice:hover { background: var(--uoi-light); }
+  .choice.correct { background: var(--correct); color: #fff; border-color: var(--correct); }
+  .choice.wrong { background: var(--wrong); color: #fff; border-color: var(--wrong); }
+  .feedback { margin-top: 14px; padding: 12px; border-radius: 10px; font-weight: bold; display: none; }
+  .feedback.show { display: block; }
+  .feedback.good { background: #D4F5C9; color: #1A5A0A; border: 2px solid var(--correct); }
+  .feedback.bad { background: #FFD6D6; color: #7A1515; border: 2px solid var(--wrong); }
+  button.next, button.check { margin-top: 14px; background: var(--uoi-dark); color: #fff; border: none; padding: 12px 24px; border-radius: 10px; font-size: 16px; cursor: pointer; font-weight: bold; font-family: inherit; }
+  button.next:hover, button.check:hover { background: #6a5e00; }
+  .puzzle-box { background: #fff; border: 3px solid var(--uoi-dark); padding: 18px; border-radius: 12px; margin: 14px 0; }
+  .jumble { font-size: 32px; letter-spacing: 8px; text-align: center; font-weight: bold; color: var(--uoi-dark); margin: 10px 0; font-family: 'Courier New', monospace; }
+  .hint { font-style: italic; color: #666; font-size: 14px; }
+  input.answer, input.blank { padding: 10px; font-size: 16px; border: 2px solid var(--uoi-dark); border-radius: 8px; text-align: center; text-transform: uppercase; font-family: inherit; }
+  input.answer { width: 100%; font-size: 18px; padding: 12px; }
+  input.blank { width: 160px; margin: 4px; }
+  .badge { display: inline-block; background: var(--uoi-medium); color: var(--uoi-dark); padding: 4px 10px; border-radius: 20px; font-weight: bold; font-size: 13px; margin-right: 6px; }
+  .structures { background: #fff; padding: 10px; border-radius: 8px; font-size: 13px; margin-top: 10px; border: 1px solid #ddd; line-height: 1.7; }
+  .structures b { color: var(--uoi-dark); }
+  .match-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .match-item { background: #fff; border: 2px solid var(--uoi-dark); border-radius: 8px; padding: 10px; cursor: pointer; font-size: 14px; }
+  .match-item.selected { background: var(--uoi-light); border-width: 3px; }
+  .match-item.matched { background: var(--correct); color: #fff; cursor: default; border-color: var(--correct); }
+  .cipher-key { background: var(--uoi-light); padding: 10px; border-radius: 8px; font-family: monospace; font-size: 13px; margin: 10px 0; line-height: 1.6; }
+  .cipher-code { font-size: 24px; letter-spacing: 6px; font-family: monospace; text-align: center; font-weight: bold; color: var(--uoi-dark); margin: 10px 0; }
+  .odd-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+  .odd-card { background: #fff; border: 2px solid var(--uoi-dark); border-radius: 10px; padding: 12px; cursor: pointer; font-size: 13px; line-height: 1.4; font-family: inherit; text-align: left; }
+  .odd-card:hover { background: var(--uoi-light); }
+  .odd-card.wrong-pick { background: var(--wrong); color: #fff; }
+  .odd-card.right-pick { background: var(--correct); color: #fff; }
+  .rubric-table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 13px; }
+  .rubric-table th, .rubric-table td { border: 1px solid #bbb; padding: 10px; text-align: left; vertical-align: top; }
+  .rubric-table th { background: var(--uoi-dark); color: #fff; }
+  .rubric-table td.earned { background: var(--uoi-medium); font-weight: bold; border: 3px solid var(--uoi-dark); }
+  .rubric-table td.earned::before { content: "⭐ "; }
+  .final-score { text-align: center; font-size: 48px; font-weight: bold; color: var(--uoi-dark); background: var(--uoi-light); padding: 20px; border-radius: 12px; margin: 16px 0; }
+  .growth-box { background: #fff; border-left: 6px solid var(--uoi-dark); padding: 14px; border-radius: 8px; margin: 12px 0; }
+  .growth-box h4 { color: var(--uoi-dark); margin: 0 0 6px; }
+  .trophy { font-size: 70px; text-align: center; }
+</style>
+<style>:root{--grade:#BCEAA3;--deep:#205723;--cream:#fffdf7;--clay:inset 2px 3px 4px #ffffffb3,inset -3px -5px 7px #24122221,0 5px 0 color-mix(in srgb,var(--deep) 42%,transparent),0 10px 20px #32212c20}
+body{background:radial-gradient(ellipse at top left,var(--cream),transparent 65%),var(--grade)!important;font-family:'Avenir Next',Arial,sans-serif}
+h1,h2,h3,.brand-font,.game-title{font-family:'Avenir Next',Arial,sans-serif!important;font-weight:900;letter-spacing:-.025em}
+button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:4px solid #1471b8;outline-offset:3px}
+button:not(:disabled){cursor:pointer}
+.setup-box,.mode-card,.play-card,.stat-box,.win-card,.topbar,.question-card,.results-card,main.rounded-3xl,.card,.passage,.card-front,.card-back,.backface-hidden,.dialogue-panel,#cabinet,.btn-touch,.rounded-2xl.shadow-lg{border:3px solid color-mix(in srgb,var(--deep) 45%,white);border-radius:22px;box-shadow:var(--clay)!important}
+button:not(.remove-btn):not(.crossword-cell),select{box-shadow:inset 1px 2px 2px #ffffff69,inset -1px -3px 4px #0002,0 3px 0 #29192844;border-radius:14px}
+button:active:not(:disabled){translate:0 2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+:root{--uoi-light:#e5f6db;--uoi-medium:#bceaa3;--uoi-dark:#205723}header{border-radius:22px;box-shadow:var(--clay)}</style><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🏛️ Escape the Ancient Archive 📜</h1>
+    <p>RI.5.5 — Comparing & Contrasting Text Structures Across Civilizations</p>
+  </header>
+  <div class="why">💡 <b>WHY:</b> We use thinking skills to compare how authors organize information, so we learn the RIGHT kind of knowledge from each text.</div>
+  <div class="progress">
+    <span id="progText">Step 1</span>
+    <div class="bar"><div class="fill" id="fill"></div></div>
+  </div>
+
+  <div class="card" id="card">
+
+    <!-- INTRO -->
+    <div class="step active" data-step="0">
+      <h2>🗝️ Welcome, Time Traveler!</h2>
+      <p>You are locked inside the <b>Ancient Archive</b> — a magical library with scrolls from 10 past civilizations. 🏺</p>
+      <p>Your mission: Compare TWO scrolls at a time. Notice how authors <b>organize</b> their writing differently, and figure out what kind of <b>knowledge</b> each structure gives you.</p>
+      <div class="structures">
+        <b>📚 The 5 Text Structures — and what each one TEACHES you:</b><br>
+        🔹 <b>Description</b> → what something <i>looks like</i> or <i>is made of</i><br>
+        🔹 <b>Sequence</b> → the <i>order</i> things happen<br>
+        🔹 <b>Compare & Contrast</b> → how things are <i>alike and different</i><br>
+        🔹 <b>Cause & Effect</b> → <i>why</i> something happened<br>
+        🔹 <b>Problem & Solution</b> → a <i>problem</i> and how it was <i>fixed</i>
+      </div>
+      <p><b>Your quest:</b> 10 questions + 5 different puzzles = freedom! 🗝️✨</p>
+      <p>At the end, you will get a <b>graded rubric</b> showing what you did well and what to work on.</p>
+      <button class="next" onclick="next()">Begin the Quest 🚀</button>
+    </div>
+
+    <!-- Q1 -->
+    <div class="step" data-step="1">
+      <span class="badge">Question 1 of 10</span>
+      <h2>🏜️ Egypt vs ⚔️ Vikings</h2>
+      <div class="passages">
+        <div class="passage">
+          <span class="tag">Scroll A: Egypt</span>
+          <b>Building a Pyramid</b><br>
+          First, workers traveled to a quarry and cut giant limestone blocks from the rock. Next, they tied the blocks onto wooden sleds and dragged them across the hot sand. Then, they floated the heaviest stones down the Nile River on flat boats. After that, ramps made of sand and mud were built around the pyramid so workers could haul each block higher. Finally, the shining top stone was placed, and the pyramid was complete.
+        </div>
+        <div class="passage">
+          <span class="tag">Scroll B: Vikings</span>
+          <b>The Viking Longship</b><br>
+          Viking longships were long, narrow wooden boats with a dragon's head carved on the front. The body was made of overlapping oak planks sealed with sticky tar. One tall mast held a big square sail, usually striped red and white. Along each side, rows of oars stuck out like wooden legs. Shields hung along the sides to protect the rowers, and the narrow shape let the ship sail in shallow rivers as well as the open sea.
+        </div>
+      </div>
+      <p><b>How are the structures of these two texts DIFFERENT?</b></p>
+      <div class="choices" data-q="1" data-correct="b" data-cat="identify">
+        <button class="choice" data-k="a">A) Scroll A is Compare & Contrast; Scroll B is Cause & Effect.</button>
+        <button class="choice" data-k="b">B) Scroll A is Sequence (order of steps); Scroll B is Description (what it looks like).</button>
+        <button class="choice" data-k="c">C) Both scrolls use Sequence.</button>
+        <button class="choice" data-k="d">D) Scroll A is Problem & Solution; Scroll B is Sequence.</button>
+      </div>
+      <div class="feedback" id="fb1"></div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="step" data-step="2">
+      <span class="badge">Question 2 of 10</span>
+      <h2>🧠 What KNOWLEDGE do these structures give you?</h2>
+      <div class="passages">
+        <div class="passage">
+          <span class="tag">Scroll A: Egypt</span>
+          <b>Building a Pyramid</b><br>
+          First, workers traveled to a quarry and cut giant limestone blocks from the rock. Next, they tied the blocks onto wooden sleds and dragged them across the hot sand. Then, they floated the heaviest stones down the Nile River on flat boats. After that, ramps made of sand and mud were built around the pyramid so workers could haul each block higher. Finally, the shining top stone was placed, and the pyramid was complete.
+        </div>
+        <div class="passage">
+          <span class="tag">Scroll B: Vikings</span>
+          <b>The Viking Longship</b><br>
+          Viking longships were long, narrow wooden boats with a dragon's head carved on the front. The body was made of overlapping oak planks sealed with sticky tar. One tall mast held a big square sail, usually striped red and white. Along each side, rows of oars stuck out like wooden legs. Shields hung along the sides to protect the rowers, and the narrow shape let the ship sail in shallow rivers as well as the open sea.
+        </div>
+      </div>
+      <p><b>Why did each author choose a different structure?</b></p>
+      <div class="choices" data-q="2" data-correct="c" data-cat="purpose">
+        <button class="choice" data-k="a">A) Both authors wanted to teach the same kind of knowledge.</button>
+        <button class="choice" data-k="b">B) The Egypt author wanted to describe a boat; the Viking author wanted to list steps.</button>
+        <button class="choice" data-k="c">C) Sequence helps you learn the ORDER of building a pyramid; Description helps you PICTURE the longship.</button>
+        <button class="choice" data-k="d">D) The structures are the same — only the topics are different.</button>
+      </div>
+      <div class="feedback" id="fb2"></div>
+    </div>
+
+    <!-- PUZZLE 1: WORD SCRAMBLE -->
+    <div class="step" data-step="3">
+      <h2>🧩 Puzzle 1: Word Scramble — Indus Cipher 🕉️</h2>
+      <div class="passages">
+        <div class="passage">
+          <span class="tag">Scroll A: Egypt — Sequence</span>
+          <b>Building a Pyramid</b><br>
+          First, workers traveled to a quarry and cut giant limestone blocks from the rock. Next, they tied the blocks onto wooden sleds and dragged them across the hot sand. Then, they floated the heaviest stones down the Nile River on flat boats. After that, ramps made of sand and mud were built around the pyramid so workers could haul each block higher. Finally, the shining top stone was placed, and the pyramid was complete.
+        </div>
+        <div class="passage">
+          <span class="tag">Scroll B: Vikings — Description</span>
+          <b>The Viking Longship</b><br>
+          Viking longships were long, narrow wooden boats with a dragon's head carved on the front. The body was made of overlapping oak planks sealed with sticky tar. One tall mast held a big square sail, usually striped red and white. Along each side, rows of oars stuck out like wooden legs. Shields hung along the sides to protect the rowers, and the narrow shape let the ship sail in shallow rivers as well as the open sea.
+        </div>
+      </div>
+      <p>A scribe from the Indus Valley scrambled a key signal word. Unscramble it!</p>
+      <p class="hint">Hint: This word signals <b>Sequence</b>. It means "after that" — you just saw it in the pyramid passage.</p>
+      <div class="puzzle-box"><div class="jumble">T &nbsp; X &nbsp; E &nbsp; N</div></div>
+      <input class="answer" id="p1" placeholder="Type the word..." maxlength="4">
+      <div class="feedback" id="fbp1"></div>
+      <button class="check" onclick="checkPuzzle('p1','NEXT','fbp1')">Check Answer 🔓</button>
+    </div>
+
+    <!-- Q3 -->
+    <div class="step" data-step="4">
+      <span class="badge">Question 3 of 10</span>
+      <h2>🦁 Kush vs 🐍 Aztec</h2>
+      <div class="passages">
+        <div class="passage">
+          <span class="tag">Scroll A: Kush</span>
+          <b>Water in the Desert</b><br>
+          The Kingdom of Kush sat next to the Nile, but much of its land was dry desert where crops refused to grow. This was a big problem — without food, the people could not survive. To solve this, Kushite engineers built long canals that carried Nile water into the fields. They also dug deep wells called <i>hafirs</i> that trapped rainwater. Thanks to these solutions, farms bloomed in Kush and the kingdom grew rich from trade.
+        </div>
+        <div class="passage">
+          <span class="tag">Scroll B: Aztec</span>
+          <b>Why the Aztecs Grew Strong</b><br>
+          The Aztecs built their capital on a lake, which meant enemies could not easily attack. Because the lake soil was soft, the Aztecs invented floating gardens called <i>chinampas</i>. As a result of chinampas, they grew huge amounts of corn, beans, and squash. This extra food caused the city's population to boom. Since the city had so many people, the Aztec army became one of the most powerful in the region.
+        </div>
+      </div>
+      <p><b>How are these two structures DIFFERENT?</b></p>
+      <div class="choices" data-q="3" data-correct="a" data-cat="identify">
+        <button class="choice" data-k="a">A) Scroll A = Problem & Solution; Scroll B = Cause & Effect.</button>
+        <button class="choice" data-k="b">B) Both are Cause & Effect.</button>
+        <button class="choice" data-k="c">C) Scroll A = Description; Scroll B = Sequence.</button>
+        <button class="choice" data-k="d">D) Scroll A = Sequence; Scroll B = Problem & Solution.</button>
+      </div>
+      <div class="feedback" id="fb3"></div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="step" data-step="5">
+      <span class="badge">Question 4 of 10</span>
+      <h2>🧠 Compare the knowledge you gain</h2>
+      <div class="passages">
+        <div class="passage">
+          <span class="tag">Scroll A: Kush</span>
+          <b>Water in the Desert</b><br>
+          The Kingdom of Kush sat next to the Nile, but much of its land was dry desert where crops refused to grow. This was a big problem — without food, the people could not survive. To solve this, Kushite engineers built long canals that carried Nile water into the fields. They also dug deep wells called <i>hafirs</i> that trapped rainwater. Thanks to these solutions, farms bloomed in Kush and the kingdom grew rich from trade.
+        </div>
+        <div class="passage">
+          <span class="tag">Scroll B: Aztec</span>
+          <b>Why the Aztecs Grew Strong</b><br>
+          The Aztecs built their capital on a lake, which meant enemies could not easily attack. Because the lake soil was soft, the Aztecs invented floating gardens called <i>chinampas</i>. As a result of chinampas, they grew huge amounts of corn, beans, and squash. This extra food caused the city's population to boom. Since the city had so many people, the Aztec army became one of the most powerful in the region.
+        </div>
+      </div>
+      <p><b>How do these structures compare?</b></p>
+      <div class="choices" data-q="4" data-correct="d" data-cat="compare">
+        <button class="choice" data-k="a">A) Both tell you WHEN things happened, in different orders.</button>
+        <button class="choice" data-k="b">B) Both describe what something looks like.</button>
+        <button class="choice" data-k="c">C) They have nothing in common.</button>
+        <button class="choice" data-k="d">D) Both explain WHY things happened, but Problem & Solution focuses on fixing one big problem, while Cause & Effect shows a chain of reasons and results.</button>
+      </div>
+      <div class="feedback" id="fb4"></div>
+    </div>
+
+    <!-- PUZZLE 2: MATCHING -->
+    <div class="step" data-step="6">
+      <h2>🧩 Puzzle 2: Signal Word Matching 🔗</h2>
+      <div class="passages">
+        <div class="passage">
+          <span class="tag">Scroll A: Kush — Problem & Solution</span>
+          <b>Water in the Desert</b><br>
+          The Kingdom of Kush sat next to the Nile, but much of its land was dry desert where crops refused to grow. This was a big problem — without food, the people could not survive. To solve this, Kushite engineers built long canals that carried Nile water into the fields. They also dug deep wells called <i>hafirs</i> that trapped rainwater. Thanks to these solutions, farms bloomed in Kush and the kingdom grew rich from trade.
+        </div>
+        <div class="passage">
+          <span class="tag">Scroll B: Aztec — Cause & Effect</span>
+          <b>Why the Aztecs Grew Strong</b><br>
+          The Aztecs built their capital on a lake, which meant enemies could not easily attack. Because the lake soil was soft, the Aztecs invented floating gardens called <i>chinampas</i>. As a result of chinampas, they grew huge amounts of corn, beans, and squash. This extra food caused the city's population to boom. Since the city had so many people, the Aztec army became one of the most powerful in the region.
+        </div>
+      </div>
+      <p>Match each <b>signal word</b> (left) to the <b>text structure</b> (right). Click one, then click its partner.</p>
+      <div class="match-col" id="matchGrid">
+        <button class="match-item" data-side="L" data-id="m1">"First, next, finally"</button>
+        <button class="match-item" data-side="R" data-id="m3">Compare & Contrast</button>
+        <button class="match-item" data-side="L" data-id="m2">"Because, as a result"</button>
+        <button class="match-item" data-side="R" data-id="m4">Problem & Solution</button>
+        <button class="match-item" data-side="L" data-id="m3">"Both, however, while"</button>
+        <button class="match-item" data-side="R" data-id="m1">Sequence</button>
+        <button class="match-item" data-side="L" data-id="m4">"The problem was... to solve this..."</button>
+        <button class="match-item" data-side="R" data-id="m2">Cause & Effect</button>
+      </div>
+      <p id="matchStatus" style="margin-top:10px; font-weight:bold;">Matches: 0 / 4</p>
+      <button class="next" id="matchNext" style="display:none;" onclick="next()">Continue ➡️</button>
+    </div>
+
+    <!-- Q5 -->
+    <div class="step" data-step="7">
+      <span class="badge">Question 5 of 10</span>
+      <h2>🌽 Maya vs 🐉 China</h2>
+      <div class="passages">
+        <div class="passage">
+          <span class="tag">Scroll A: Maya</span>
+          <b>Maya and Aztec — Alike and Different</b><br>
+          The Maya and the Aztec both lived in Central America, and both built towering stone pyramids. Both cultures used picture-writing and tracked the stars. However, the Maya lived deep in the green rainforest, while the Aztec lived on an island city in a lake. The Maya civilization was much older, while the Aztec Empire rose thousands of years later. Both spoke different languages, yet shared a love of math and time.
+        </div>
+        <div class="passage">
+          <span class="tag">Scroll B: China</span>
+          <b>The Great Wall of China</b><br>
+          The Great Wall of China stretches over 13,000 miles across the northern edge of the country. Its thick body is made of stone, brick, and packed earth, rising as high as 26 feet in many places. Tall watchtowers stand every few hundred meters. The top of the wall is wide and flat, like a stone road. It winds over mountains, crosses dry deserts, and cuts through golden grasslands.
+        </div>
+      </div>
+      <p><b>How are these two structures DIFFERENT?</b></p>
+      <div class="choices" data-q="5" data-correct="b" data-cat="identify">
+        <button class="choice" data-k="a">A) Both are Compare & Contrast.</button>
+        <button class="choice" data-k="b">B) Scroll A = Compare & Contrast; Scroll B = Description.</button>
+        <button class="choice" data-k="c">C) Scroll A = Sequence; Scroll B = Cause & Effect.</button>
+        <button class="choice" data-k="d">D) Scroll A = Description; Scroll B = Problem & Solution.</button>
+      </div>
+      <div class="feedback" id="fb5"></div>
+    </div>
+
+    <!-- Q6 -->
+    <div class="step" data-step="8">
+      <span class="badge">Question 6 of 10</span>
+      <h2>🧠 Different structures = different knowledge</h2>
+      <div class="passages">
+        <div class="passage">
+          <span class="tag">Scroll A: Maya</span>
+          <b>Maya and Aztec — Alike and Different</b><br>
+          The Maya and the Aztec both lived in Central America, and both built towering stone pyramids. Both cultures used picture-writing and tracked the stars. However, the Maya lived deep in the green rainforest, while the Aztec lived on an island city in a lake. The Maya civilization was much older, while the Aztec Empire rose thousands of years later. Both spoke different languages, yet shared a love of math and time.
+        </div>
+        <div class="passage">
+          <span class="tag">Scroll B: China</span>
+          <b>The Great Wall of China</b><br>
+          The Great Wall of China stretches over 13,000 miles across the northern edge of the country. Its thick body is made of stone, brick, and packed earth, rising as high as 26 feet in many places. Tall watchtowers stand every few hundred meters. The top of the wall is wide and flat, like a stone road. It winds over mountains, crosses dry deserts, and cuts through golden grasslands.
+        </div>
+      </div>
+      <p><b>Which statement best explains how each structure helps you learn a DIFFERENT kind of knowledge?</b></p>
+      <div class="choices" data-q="6" data-correct="c" data-cat="purpose">
+        <button class="choice" data-k="a">A) Description gives you opinions; Compare & Contrast gives you facts.</button>
+        <button class="choice" data-k="b">B) Both structures teach you the order of events.</button>
+        <button class="choice" data-k="c">C) Compare & Contrast helps you see how two things are alike and different; Description helps you picture one thing clearly in your mind.</button>
+        <button class="choice" data-k="d">D) Description shows causes; Compare & Contrast shows effects.</button>
+      </div>
+      <div class="feedback" id="fb6"></div>
+    </div>
+
+    <!-- PUZZLE 3: CIPHER -->
+    <div class="step" data-step="9">
+      <h2>🧩 Puzzle 3: Mesopotamian Number Cipher 𒀭</h2>
+      <div class="passages">
+        <div class="passage">
+          <span class="tag">Scroll A: Maya — Compare & Contrast</span>
+          <b>Maya and Aztec — Alike and Different</b><br>
+          The Maya and the Aztec both lived in Central America, and both built towering stone pyramids. Both cultures used picture-writing and tracked the stars. However, the Maya lived deep in the green rainforest, while the Aztec lived on an island city in a lake. The Maya civilization was much older, while the Aztec Empire rose thousands of years later. Both spoke different languages, yet shared a love of math and time.
+        </div>
+        <div class="passage">
+          <span class="tag">Scroll B: China — Description</span>
+          <b>The Great Wall of China</b><br>
+          The Great Wall of China stretches over 13,000 miles across the northern edge of the country. Its thick body is made of stone, brick, and packed earth, rising as high as 26 feet in many places. Tall watchtowers stand every few hundred meters. The top of the wall is wide and flat, like a stone road. It winds over mountains, crosses dry deserts, and cuts through golden grasslands.
+        </div>
+      </div>
+      <p>Sumerian scribes left a secret message. Each number stands for a letter (A=1, B=2, C=3…). Decode the word!</p>
+      <div class="cipher-key">A=1 · B=2 · C=3 · D=4 · E=5 · F=6 · G=7 · H=8 · I=9 · J=10 · K=11 · L=12 · M=13 · N=14 · O=15 · P=16 · Q=17 · R=18 · S=19 · T=20 · U=21 · V=22 · W=23 · X=24 · Y=25 · Z=26</div>
+      <div class="cipher-code">19-20-18-21-3-20-21-18-5</div>
+      <p class="hint">Hint: This is the BIG word for how authors organize their writing.</p>
+      <input class="answer" id="p3" placeholder="Type the decoded word..." maxlength="9">
+      <div class="feedback" id="fbp3"></div>
+      <button class="check" onclick="checkPuzzle('p3','STRUCTURE','fbp3')">Decode 🔓</button>
+    </div>
+
+    <!-- Q7 -->
+    <div class="step" data-step="10">
+      <span class="badge">Question 7 of 10</span>
+      <h2>𒀭 Mesopotamia vs 🏛️ Rome</h2>
+      <div class="passages">
+        <div class="passage">
+          <span class="tag">Scroll A: Mesopotamia</span>
+          <b>How Cuneiform Was Written</b><br>
+          First, the Sumerian scribe took a lump of wet clay and shaped it into a flat tablet. Next, they picked up a sharpened reed called a stylus. Then, they pressed the reed into the clay to make small wedge-shaped marks. After the writing was finished, they left the tablet in the sun to dry hard as stone. Finally, the tablet was stored on a shelf in the temple library for future scribes to read.
+        </div>
+        <div class="passage">
+          <span class="tag">Scroll B: Rome</span>
+          <b>Rome's Water Crisis</b><br>
+          As the city of Rome grew, a serious problem appeared: there was not enough clean water for all the people, and diseases began to spread. To solve this, Roman engineers designed enormous stone channels called <i>aqueducts</i>. The aqueducts carried cool, fresh water from mountain springs straight into the city. Because of this clever solution, Romans had water for drinking, cooking, and their famous public baths.
+        </div>
+      </div>
+      <p><b>How are the structures of these two texts DIFFERENT?</b></p>
+      <div class="choices" data-q="7" data-correct="b" data-cat="identify">
+        <button class="choice" data-k="a">A) Both are Sequence.</button>
+        <button class="choice" data-k="b">B) Scroll A = Sequence; Scroll B = Problem & Solution.</button>
+        <button class="choice" data-k="c">C) Scroll A = Description; Scroll B = Compare & Contrast.</button>
+        <button class="choice" data-k="d">D) Scroll A = Cause & Effect; Scroll B = Description.</button>
+      </div>
+      <div class="feedback" id="fb7"></div>
+    </div>
+
+    <!-- Q8 -->
+    <div class="step" data-step="11">
+      <span class="badge">Question 8 of 10</span>
+      <h2>🧠 Why different structures for different goals?</h2>
+      <div class="passages">
+        <div class="passage">
+          <span class="tag">Scroll A: Mesopotamia</span>
+          <b>How Cuneiform Was Written</b><br>
+          First, the Sumerian scribe took a lump of wet clay and shaped it into a flat tablet. Next, they picked up a sharpened reed called a stylus. Then, they pressed the reed into the clay to make small wedge-shaped marks. After the writing was finished, they left the tablet in the sun to dry hard as stone. Finally, the tablet was stored on a shelf in the temple library for future scribes to read.
+        </div>
+        <div class="passage">
+          <span class="tag">Scroll B: Rome</span>
+          <b>Rome's Water Crisis</b><br>
+          As the city of Rome grew, a serious problem appeared: there was not enough clean water for all the people, and diseases began to spread. To solve this, Roman engineers designed enormous stone channels called <i>aqueducts</i>. The aqueducts carried cool, fresh water from mountain springs straight into the city. Because of this clever solution, Romans had water for drinking, cooking, and their famous public baths.
+        </div>
+      </div>
+      <p><b>Which best explains how each author's choice matched their GOAL?</b></p>
+      <div class="choices" data-q="8" data-correct="a" data-cat="purpose">
+        <button class="choice" data-k="a">A) The Sumerian author wanted you to know the STEPS of writing, so Sequence was best. The Roman author wanted you to understand a PROBLEM and its FIX, so Problem & Solution was best.</button>
+        <button class="choice" data-k="b">B) Both authors wanted you to picture what something looks like.</button>
+        <button class="choice" data-k="c">C) Both authors used the same structure, but one was longer.</button>
+        <button class="choice" data-k="d">D) Each author wanted you to compare two things.</button>
+      </div>
+      <div class="feedback" id="fb8"></div>
+    </div>
+
+    <!-- PUZZLE 4: FILL-IN-THE-BLANK -->
+    <div class="step" data-step="12">
+      <h2>🧩 Puzzle 4: Restore the Greek Scroll 🏺</h2>
+      <div class="passages">
+        <div class="passage">
+          <span class="tag">Scroll A: Mesopotamia — Sequence</span>
+          <b>How Cuneiform Was Written</b><br>
+          First, the Sumerian scribe took a lump of wet clay and shaped it into a flat tablet. Next, they picked up a sharpened reed called a stylus. Then, they pressed the reed into the clay to make small wedge-shaped marks. After the writing was finished, they left the tablet in the sun to dry hard as stone. Finally, the tablet was stored on a shelf in the temple library for future scribes to read.
+        </div>
+        <div class="passage">
+          <span class="tag">Scroll B: Rome — Problem & Solution</span>
+          <b>Rome's Water Crisis</b><br>
+          As the city of Rome grew, a serious problem appeared: there was not enough clean water for all the people, and diseases began to spread. To solve this, Roman engineers designed enormous stone channels called <i>aqueducts</i>. The aqueducts carried cool, fresh water from mountain springs straight into the city. Because of this clever solution, Romans had water for drinking, cooking, and their famous public baths.
+        </div>
+      </div>
+      <p>Time has worn away key signal words from this Greek scroll. Fill in the blanks using the word bank.</p>
+      <div class="puzzle-box">
+        <p style="margin-top:0;"><b>Word bank:</b> FIRST · BECAUSE · HOWEVER · SOLUTION</p>
+        <p style="line-height:2;">
+          Ancient Greece had many small city-states. <input class="blank" id="b1" maxlength="8">, Sparta and Athens were enemies.
+          <br>Athens ran low on water. The <input class="blank" id="b2" maxlength="8"> was to dig deep wells all over the city.
+          <br><input class="blank" id="b3" maxlength="6">, the Greeks built wooden ships. Then they built stone temples.
+          <br>Many Greeks moved to coastal towns <input class="blank" id="b4" maxlength="8"> the sea gave them fish and trade.
+        </p>
+      </div>
+      <div class="feedback" id="fbp4"></div>
+      <button class="check" onclick="checkFill()">Check Blanks 🔓</button>
+    </div>
+
+    <!-- Q9 -->
+    <div class="step" data-step="13">
+      <span class="badge">Question 9 of 10</span>
+      <h2>🏺 Greece vs 🏛️ Rome</h2>
+      <div class="passages">
+        <div class="passage">
+          <span class="tag">Scroll A: Greece</span>
+          <b>Greek City-States</b><br>
+          Ancient Greece and Ancient Rome both became huge influences on the modern world. Both built stone temples, wrote plays, and believed in many gods. However, Greece was made of many small, separate city-states, while Rome became one giant empire ruled from a single capital. Greek gods had different names than Roman gods — for example, Zeus in Greece was called Jupiter in Rome. Both cultures loved sports, but the Greeks ran the Olympics while the Romans preferred gladiator games.
+        </div>
+        <div class="passage">
+          <span class="tag">Scroll B: Rome</span>
+          <b>Why Rome Grew So Large</b><br>
+          Rome began as a small village on a hill. Because its location was close to trade routes, Roman merchants became rich. Since Rome had so much wealth, it built a strong army. As a result of the strong army, Rome conquered its neighbors. This conquest caused even more land and riches to flow into the city, which led Rome to grow into the largest empire of the ancient world.
+        </div>
+      </div>
+      <p><b>How are these two structures DIFFERENT?</b></p>
+      <div class="choices" data-q="9" data-correct="c" data-cat="identify">
+        <button class="choice" data-k="a">A) Both are Description.</button>
+        <button class="choice" data-k="b">B) Scroll A = Sequence; Scroll B = Description.</button>
+        <button class="choice" data-k="c">C) Scroll A = Compare & Contrast; Scroll B = Cause & Effect.</button>
+        <button class="choice" data-k="d">D) Scroll A = Problem & Solution; Scroll B = Compare & Contrast.</button>
+      </div>
+      <div class="feedback" id="fb9"></div>
+    </div>
+
+    <!-- Q10 -->
+    <div class="step" data-step="14">
+      <span class="badge">Question 10 of 10</span>
+      <h2>🧠 Big Idea: Structures Give Different Knowledge</h2>
+      <p>Think about ALL the scrolls you've read today.</p>
+      <p><b>Which statement BEST explains why authors use different text structures?</b></p>
+      <div class="choices" data-q="10" data-correct="b" data-cat="compare">
+        <button class="choice" data-k="a">A) Authors pick a structure randomly — it does not matter.</button>
+        <button class="choice" data-k="b">B) Each structure helps you learn a different kind of knowledge: steps, pictures, comparisons, reasons, or solutions. Authors match the structure to what they want you to learn.</button>
+        <button class="choice" data-k="c">C) All text structures teach the same thing in different words.</button>
+        <button class="choice" data-k="d">D) Sequence is always the best structure for nonfiction.</button>
+      </div>
+      <div class="feedback" id="fb10"></div>
+    </div>
+
+    <!-- PUZZLE 5: ODD ONE OUT -->
+    <div class="step" data-step="15">
+      <h2>🧩 Puzzle 5: Final Challenge — Find the Odd Scroll Out! 🏺</h2>
+      <div class="passages">
+        <div class="passage">
+          <span class="tag">Scroll A: Greece — Compare & Contrast</span>
+          <b>Greek City-States</b><br>
+          Ancient Greece and Ancient Rome both became huge influences on the modern world. Both built stone temples, wrote plays, and believed in many gods. However, Greece was made of many small, separate city-states, while Rome became one giant empire ruled from a single capital. Greek gods had different names than Roman gods — for example, Zeus in Greece was called Jupiter in Rome. Both cultures loved sports, but the Greeks ran the Olympics while the Romans preferred gladiator games.
+        </div>
+        <div class="passage">
+          <span class="tag">Scroll B: Rome — Cause & Effect</span>
+          <b>Why Rome Grew So Large</b><br>
+          Rome began as a small village on a hill. Because its location was close to trade routes, Roman merchants became rich. Since Rome had so much wealth, it built a strong army. As a result of the strong army, Rome conquered its neighbors. This conquest caused even more land and riches to flow into the city, which led Rome to grow into the largest empire of the ancient world.
+        </div>
+      </div>
+      <p>Three scrolls below use the SAME text structure. ONE is different. Click the <b>odd scroll out</b> to escape!</p>
+      <div class="odd-grid" id="oddGrid">
+        <button class="odd-card" data-odd="false"><b>Scroll 1:</b> First, the farmers planted seeds in spring. Next, they watered the fields all summer. Then, they harvested the crops in the fall.</button>
+        <button class="odd-card" data-odd="true"><b>Scroll 2:</b> The Mayan temple had wide stone steps, a flat top, and carvings of jaguars along the sides. Its color was a deep red.</button>
+        <button class="odd-card" data-odd="false"><b>Scroll 3:</b> First, the potter shaped wet clay on a wheel. Then, they carved designs into the pot. Finally, they baked it in a hot kiln.</button>
+        <button class="odd-card" data-odd="false"><b>Scroll 4:</b> First, scouts found a safe riverbank. Next, workers cleared trees. Then, they built the village one hut at a time.</button>
+      </div>
+      <div class="feedback" id="fbp5"></div>
+    </div>
+
+    <!-- FINAL REPORT CARD / RUBRIC -->
+    <div class="step" data-step="16">
+      <div class="trophy">🏆</div>
+      <h2 style="text-align:center;">You Escaped the Ancient Archive!</h2>
+      <div class="final-score" id="finalScore">0 / 10</div>
+
+      <h3>📋 Your Graded Rubric — RI.5.5</h3>
+      <p>Below is your performance on each learning target. Your level is highlighted in <b>gold ⭐</b>.</p>
+
+      <table class="rubric-table" id="rubricTable">
+        <thead>
+          <tr>
+            <th style="width:24%;">Learning Target</th>
+            <th>1 — Not Yet</th>
+            <th>2 — Approaching</th>
+            <th>3 — Meeting</th>
+            <th>4 — Exceeding</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-criterion="identify">
+            <td><b>🔍 Identify text structures</b><br><i>(Questions 1, 3, 5, 7, 9)</i></td>
+            <td>0–1 of 5 correct. Needs support to name structures.</td>
+            <td>2–3 of 5 correct. Knows some structures; mixes up similar ones.</td>
+            <td>4 of 5 correct. Names the structure in each passage accurately.</td>
+            <td>5 of 5 correct. Names structures AND notices signal words without help.</td>
+          </tr>
+          <tr data-criterion="purpose">
+            <td><b>🎯 Explain WHY authors use a structure</b><br><i>(Questions 2, 6, 8)</i></td>
+            <td>0 of 3 correct. Cannot explain the author's choice.</td>
+            <td>1 of 3 correct. Sometimes sees the purpose.</td>
+            <td>2 of 3 correct. Usually connects structure to author's goal.</td>
+            <td>3 of 3 correct. Always explains how structure matches the kind of knowledge.</td>
+          </tr>
+          <tr data-criterion="compare">
+            <td><b>⚖️ Compare & contrast two structures (RI.5.5 core)</b><br><i>(Questions 4, 10)</i></td>
+            <td>0 of 2 correct. Cannot compare structures.</td>
+            <td>—</td>
+            <td>1 of 2 correct. Compares structures with some support.</td>
+            <td>2 of 2 correct. Clearly explains how two structures give different knowledge.</td>
+          </tr>
+          <tr data-criterion="puzzles">
+            <td><b>🧩 Use signal words & vocabulary (Puzzles)</b></td>
+            <td>0–1 puzzles solved. Needs to review signal words.</td>
+            <td>2 puzzles solved. Knows some signal words.</td>
+            <td>3–4 puzzles solved. Uses signal words to find structures.</td>
+            <td>All 5 puzzles solved. Masters signal words across every structure.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="growth-box">
+        <h4>🌟 What you did well:</h4>
+        <div id="strengths"></div>
+      </div>
+      <div class="growth-box">
+        <h4>🎯 What to work on next:</h4>
+        <div id="growth"></div>
+      </div>
+
+      <div class="structures">
+        <b>🧠 Big takeaway (RI.5.5):</b> Authors choose different text structures on purpose. Each structure teaches a different kind of knowledge — steps, pictures, comparisons, reasons, or solutions. When you compare two texts, you can learn DIFFERENT things from each one!
+      </div>
+
+      <button class="next" onclick="location.reload()">Play Again 🔄</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const TOTAL = 17;
+  let current = 0;
+  // tracks correctness per question
+  const results = {}; // {1: true/false, 2: ..., ...}
+  const puzzles = { p1:false, p2:false, p3:false, p4:false, p5:false };
+
+  const explanations = {
+    1: "✅ <b>Scroll A = Sequence</b> (first, next, then, finally — order of steps). <b>Scroll B = Description</b> (what the ship LOOKS like — shape, parts, materials).",
+    2: "✅ Each author picked the structure that matched the knowledge they wanted to share — steps vs. a mental picture.",
+    3: "✅ <b>Scroll A = Problem & Solution</b> (dry land → canals & hafirs). <b>Scroll B = Cause & Effect</b> (because… as a result… caused…).",
+    4: "✅ Both explain WHY, but Problem/Solution solves one problem, while Cause/Effect shows a chain of reasons and results.",
+    5: "✅ <b>Scroll A = Compare & Contrast</b> (both, however, while). <b>Scroll B = Description</b> (what the Wall looks like).",
+    6: "✅ Different structures = different knowledge. Compare/Contrast shows similarities & differences; Description paints a picture.",
+    7: "✅ <b>Scroll A = Sequence</b> (first, next, then, finally). <b>Scroll B = Problem & Solution</b> (water crisis → aqueducts).",
+    8: "✅ The author's goal decides the structure. Steps → Sequence. Problem fix → Problem & Solution.",
+    9: "✅ <b>Scroll A = Compare & Contrast</b> (both, however, while). <b>Scroll B = Cause & Effect</b> (because, since, as a result, caused, led to).",
+    10: "✅ Different structures teach different kinds of knowledge — that's the BIG idea of RI.5.5!"
+  };
+
+  function show(n) {
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.querySelector(`[data-step="${n}"]`).classList.add('active');
+    document.getElementById('progText').textContent = `Step ${n+1} of ${TOTAL}`;
+    document.getElementById('fill').style.width = `${((n+1)/TOTAL)*100}%`;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (n === 16) buildReport();
+  }
+  function next() { current++; show(current); }
+
+  // MCQ handling
+  document.querySelectorAll('.choices').forEach(group => {
+    const q = +group.dataset.q;
+    const correct = group.dataset.correct;
+    group.querySelectorAll('.choice').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (group.dataset.answered) return;
+        group.dataset.answered = "1";
+        const k = btn.dataset.k;
+        const fb = document.getElementById('fb' + q);
+        const right = (k === correct);
+        results[q] = right;
+        if (right) {
+          btn.classList.add('correct');
+          fb.className = 'feedback show good';
+          fb.innerHTML = explanations[q] + '<br><button class="next" onclick="next()">Continue ➡️</button>';
+        } else {
+          btn.classList.add('wrong');
+          group.querySelector(`[data-k="${correct}"]`).classList.add('correct');
+          fb.className = 'feedback show bad';
+          fb.innerHTML = "❌ Not quite. " + explanations[q] + '<br><button class="next" onclick="next()">Continue ➡️</button>';
+        }
+      });
+    });
+  });
+
+  // Word/cipher puzzles
+  function checkPuzzle(inputId, answer, fbId) {
+    const val = document.getElementById(inputId).value.trim().toUpperCase();
+    const fb = document.getElementById(fbId);
+    if (val === answer) {
+      puzzles[inputId] = true;
+      fb.className = 'feedback show good';
+      fb.innerHTML = `🔓 Correct! The word is <b>${answer}</b>. <br><button class="next" onclick="next()">Continue ➡️</button>`;
+    } else {
+      fb.className = 'feedback show bad';
+      fb.innerHTML = "❌ Not yet. Try again! 🔍";
+    }
+  }
+
+  // Matching puzzle
+  (function setupMatch(){
+    let selected = null;
+    let matched = 0;
+    const grid = document.getElementById('matchGrid');
+    const status = document.getElementById('matchStatus');
+    const btn = document.getElementById('matchNext');
+    grid.querySelectorAll('.match-item').forEach(item => {
+      item.addEventListener('click', () => {
+        if (item.classList.contains('matched')) return;
+        if (!selected) { selected = item; item.classList.add('selected'); return; }
+        if (selected === item) { item.classList.remove('selected'); selected = null; return; }
+        if (selected.dataset.id === item.dataset.id && selected.dataset.side !== item.dataset.side) {
+          selected.classList.remove('selected'); selected.classList.add('matched');
+          item.classList.add('matched');
+          matched++;
+          status.textContent = `Matches: ${matched} / 4`;
+          if (matched === 4) {
+            puzzles.p2 = true;
+            status.textContent = `🎉 All 4 matched! The archive door opens...`;
+            btn.style.display = 'inline-block';
+          }
+          selected = null;
+        } else {
+          const wrong = selected;
+          selected.classList.remove('selected');
+          selected = null;
+          item.style.background = '#FFD6D6';
+          setTimeout(() => { item.style.background = ''; }, 500);
+        }
+      });
+    });
+  })();
+
+  // Fill-in puzzle
+  function checkFill() {
+    const ans = { b1:'HOWEVER', b2:'SOLUTION', b3:'FIRST', b4:'BECAUSE' };
+    let ok = true;
+    for (const k in ans) {
+      const v = document.getElementById(k).value.trim().toUpperCase();
+      if (v !== ans[k]) ok = false;
+    }
+    const fb = document.getElementById('fbp4');
+    if (ok) {
+      puzzles.p4 = true;
+      fb.className = 'feedback show good';
+      fb.innerHTML = '🔓 All blanks restored! The scroll glows.<br><button class="next" onclick="next()">Continue ➡️</button>';
+    } else {
+      fb.className = 'feedback show bad';
+      fb.innerHTML = '❌ Some blanks are wrong. Check the word bank and signal-word hints!';
+    }
+  }
+
+  // Odd-one-out final puzzle
+  document.querySelectorAll('#oddGrid .odd-card').forEach(card => {
+    card.addEventListener('click', () => {
+      if (card.dataset.clicked) return;
+      card.dataset.clicked = "1";
+      const fb = document.getElementById('fbp5');
+      if (card.dataset.odd === 'true') {
+        card.classList.add('right-pick');
+        puzzles.p5 = true;
+        fb.className = 'feedback show good';
+        fb.innerHTML = '🔓 YES! Scroll 2 is <b>Description</b> — the other three are <b>Sequence</b>. The final door opens!<br><button class="next" onclick="next()">See My Report Card 📋</button>';
+      } else {
+        card.classList.add('wrong-pick');
+        fb.className = 'feedback show bad';
+        fb.innerHTML = "❌ That scroll uses Sequence (first, next, then). Look for the one that DESCRIBES instead!";
+      }
+    });
+  });
+
+  // Build the personalized rubric report
+  function buildReport() {
+    const identifyQs = [1,3,5,7,9];
+    const purposeQs = [2,6,8];
+    const compareQs = [4,10];
+    const countRight = qs => qs.filter(q => results[q]).length;
+    const idScore = countRight(identifyQs);      // 0–5
+    const puScore = countRight(purposeQs);        // 0–3
+    const coScore = countRight(compareQs);        // 0–2
+    const puzScore = Object.values(puzzles).filter(Boolean).length; // 0–5
+    const totalMCQ = idScore + puScore + coScore; // 0–10
+    document.getElementById('finalScore').textContent = `${totalMCQ} / 10`;
+
+    // Highlight rubric levels (column indices: 1=Not Yet, 2=Approaching, 3=Meeting, 4=Exceeding)
+    const table = document.getElementById('rubricTable');
+    const rows = table.querySelectorAll('tbody tr');
+    function highlight(row, colIdx) {
+      const cell = row.children[colIdx];
+      if (cell) cell.classList.add('earned');
+    }
+    // identify: 0-1 → col1, 2-3 → col2, 4 → col3, 5 → col4
+    let idLv = idScore<=1?1 : idScore<=3?2 : idScore===4?3 : 4;
+    highlight(rows[0], idLv);
+    // purpose: 0 → col1, 1 → col2, 2 → col3, 3 → col4
+    let puLv = puScore===0?1 : puScore===1?2 : puScore===2?3 : 4;
+    highlight(rows[1], puLv);
+    // compare: 0 → col1, 1 → col3, 2 → col4 (skip col2 which is "—")
+    let coLv = coScore===0?1 : coScore===1?3 : 4;
+    highlight(rows[2], coLv);
+    // puzzles: 0-1 → col1, 2 → col2, 3-4 → col3, 5 → col4
+    let pzLv = puzScore<=1?1 : puzScore===2?2 : puzScore<=4?3 : 4;
+    highlight(rows[3], pzLv);
+
+    // Strengths & growth
+    const strengths = [];
+    const growth = [];
+    const push = (arr, lv, strongTxt, growTxt) => {
+      if (lv >= 3) arr === strengths && strengths.push(strongTxt);
+      if (lv <= 2) growth.push(growTxt);
+    };
+    if (idLv >= 3) strengths.push("🔍 You identified text structures accurately across many civilizations!");
+    else growth.push("🔍 Review the 5 structures and their signal words — practice naming each one.");
+    if (puLv >= 3) strengths.push("🎯 You explained WHY authors choose each structure — great thinking!");
+    else growth.push("🎯 Ask yourself: 'What knowledge does the author want me to learn?' That points to the structure.");
+    if (coLv >= 3) strengths.push("⚖️ You compared two structures and saw how they teach different knowledge. That's exactly RI.5.5!");
+    else growth.push("⚖️ Practice saying: 'This text teaches me ___. That text teaches me ___.' Compare what each one helps you learn.");
+    if (pzLv >= 3) strengths.push("🧩 You used signal words like a pro to solve puzzles!");
+    else growth.push("🧩 Memorize the signal words: first/next (sequence), both/however (compare), because/so (cause), problem/solution.");
+
+    document.getElementById('strengths').innerHTML = strengths.length ? strengths.map(s => `<p>${s}</p>`).join('') : "<p>Keep practicing — every reader grows with time! 💪</p>";
+    document.getElementById('growth').innerHTML = growth.length ? growth.map(s => `<p>${s}</p>`).join('') : "<p>⭐ You've met or exceeded every target. Try teaching a partner!</p>";
+  }
+</script>
+</body>
+</html>
